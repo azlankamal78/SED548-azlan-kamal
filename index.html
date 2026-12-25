@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SED548 Managing Sport Facilities</title>
+<meta name="claude:search" content="A student learning app for a university course on managing school sport facilities and equipment. Students read 10 topic modules with lecture and group presentation slide viewers, take self-check quizzes, revise with flashcards and a searchable glossary, and run a facility inspection simulator where they rate risks and choose actions on a campus plan. Styled like a sports court with teal surface, white lines and safety-orange accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's clipboard: direct, practical, encouraging; school-facility context in Malaysia.
+   IDEA: a sports-court floor and an inspection clipboard: court-teal fields, white line markings, safety-orange tags.
+   PICTURE: the working app itself; the simulator draws a top-down school sports campus plan with inspection pins.
+   COLOUR and TYPE: court teal #12525b dominant, line white support, safety orange #ff5a1f accent; Barlow Condensed (court signage) + Barlow.
+   LAYOUT: teal header band with tabs; each view is one calm work area; topic list beside content above 860px, stacked below. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0c1719);--card:light-dark(#fff,#132327);--ink:light-dark(#14211f,#e6eeec);--mute:light-dark(#566664,#9db0ad);--line:light-dark(#d9e1df,#24383c);--court:light-dark(#12525b,#0f3f46);--court2:light-dark(#1b6b75,#17565f);--acc:#ff5a1f;--accInk:light-dark(#c2410c,#ff8a5c);--ok:light-dark(#157347,#5fd39a);--bad:light-dark(#b42318,#ff8a80);--soft:light-dark(#e8f0ef,#172b2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}.pri:hover{filter:brightness(1.06)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.muted{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--court);color:#fff;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 88% 120%,transparent 118px,rgba(255,255,255,.22) 119px,rgba(255,255,255,.22) 122px,transparent 123px),linear-gradient(90deg,transparent calc(88% - 1.5px),rgba(255,255,255,.22) 0,rgba(255,255,255,.22) calc(88% + 1.5px),transparent 0);pointer-events:none}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-top:22px;padding-bottom:14px;position:relative}
+.top h1{font-size:clamp(30px,4.4vw,46px)}
+.top p{margin:4px 0 0;color:#cfe3e1;font-size:15px}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;color:#cfe3e1}
+.bar{width:160px;height:10px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+nav{display:flex;gap:4px;overflow-x:auto;position:relative;scrollbar-width:none}
+nav a{flex:none;color:#d8ebe9;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding:28px 0 60px}
+.view{display:none}.view.on{display:block}
+</style>
+<header>
+ <div class="wrap top">
+  <div><h1>SED548 Managing Sport Facilities</h1><p>Pengurusan Fasiliti Sukan · Faculty of Education, UiTM · Student learning app</p></div>
+  <div class="prog"><span id="progTxt">0 of 10 topics done</span><span class="bar"><i id="progBar"></i></span></div>
+ </div>
+ <div class="wrap"><nav id="nav" aria-label="Sections">
+  <a href="#modules">Modules</a><a href="#quiz">Quiz</a><a href="#cards">Flashcards</a><a href="#glossary">Glossary</a><a href="#simulator">Facility simulator</a><a href="#course">Course info</a>
+ </nav></div>
+</header>
+<main class="wrap">
+
+<style>
+.mod{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:sticky;top:12px}
+.tlist button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;border:0;background:transparent;font-weight:500;padding:8px 10px}
+.tlist button:hover{background:var(--soft)}
+.tlist button[aria-current=true]{background:var(--court);color:#fff}
+.tn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px "Barlow Condensed";border:2px solid currentColor;opacity:.85}
+.done .tn{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1}
+.slt{display:block;font-size:12px;font-weight:600;opacity:.75}
+.tsel{display:none;width:100%;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+article.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,36px)}
+.kick{font:700 15px "Barlow Condensed";color:var(--accInk);letter-spacing:.02em}
+article h2{font-size:clamp(30px,3.6vw,42px);margin:4px 0 14px}
+.lead{font-size:17px;max-width:68ch}
+.keys{display:grid;gap:12px;margin:22px 0;padding:0;list-style:none}
+.keys li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;max-width:72ch}
+.keys li::before{content:"";width:12px;height:12px;margin-top:6px;border:3px solid var(--acc);border-radius:50%}
+.keys b{font-weight:600}
+.box{background:var(--soft);border-radius:12px;padding:16px 18px;margin:14px 0;max-width:74ch}
+.box h3{font-size:20px;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.slides{margin:22px 0 8px}.slides h3{font-size:24px}
+.dks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin-bottom:12px}
+.dks button{text-align:left;font-weight:500;font-size:15px;line-height:1.35;padding:10px 14px}
+.dks button b{display:block;font:700 13px Barlow;color:var(--accInk)}.dks button small{display:block;color:var(--mute);font-size:13px}
+.dks button[aria-selected=true]{border:2px solid var(--court2);background:var(--soft)}
+.sv{background:var(--court);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.strack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:8px;scrollbar-width:thin}
+.strack figure{flex:0 0 100%;margin:0;scroll-snap-align:start;aspect-ratio:1100/619;background-color:#0b2a2f;background-repeat:no-repeat}
+.sctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sctl button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}.sctl .pri{background:var(--acc);border-color:var(--acc)}
+.snum{color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+.sv:fullscreen{border-radius:0;justify-content:center;padding:16px}.sv:fullscreen .strack{width:min(100%,calc((100vh - 110px)*1100/619));margin:0 auto}
+.sp{flex:1}
+@media(max-width:860px){.mod{grid-template-columns:minmax(0,1fr)}.tlist{display:none}.tsel{display:block}}
+</style>
+<section class="view" id="v-modules" aria-label="Modules">
+ <div class="mod">
+  <div><ul class="tlist" id="tlist"></ul><select class="tsel" id="tsel" aria-label="Choose a topic"></select></div>
+  <article class="card" id="topic"></article>
+ </div>
+</section>
+
+<style>
+.qhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.qhead h2{font-size:clamp(30px,3.6vw,40px)}
+.qhead label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.qhead select{min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);max-width:100%}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,34px);max-width:820px}
+.qmeta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px;margin-bottom:8px}
+.qtrack{height:6px;background:var(--soft);border-radius:6px;overflow:hidden;margin-bottom:18px}.qtrack i{display:block;height:100%;background:var(--court2)}
+.qq{font-size:20px;font-weight:600;margin:0 0 16px;max-width:64ch}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;font-weight:500;padding:12px 16px;display:flex;gap:12px}
+.opts button span{flex:none;font:700 15px "Barlow Condensed";color:var(--mute)}
+.opts .right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts .wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.expl{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft)}
+.big{font:700 clamp(54px,9vw,88px)/1 "Barlow Condensed";color:var(--court2)}
+.best{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.best span{font-size:14px;padding:4px 10px;border-radius:20px;background:var(--soft)}
+</style>
+<section class="view" id="v-quiz" aria-label="Quiz">
+ <div class="qhead">
+  <div><h2>Self-check quiz</h2><p class="muted small" style="margin:4px 0 0">Instant feedback with explanations. Your best score for each set is kept on this device.</p></div>
+  <label>Question set<select id="qset"></select></label>
+ </div>
+ <div class="qcard" id="qbox"></div>
+ <div class="best" id="bestList"></div>
+</section>
+
+<style>
+.fc-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.fc-top h2{font-size:clamp(30px,3.6vw,40px)}
+.flash{max-width:720px;min-height:280px;border-radius:18px;border:0;width:100%;display:grid;place-items:center;text-align:center;padding:32px;background:var(--court);color:#fff;position:relative;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),inset 0 0 0 14px var(--court),inset 0 0 0 16px rgba(255,255,255,.18)}
+.flash.back{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+.flash .term{font:700 clamp(30px,5vw,46px)/1.05 "Barlow Condensed"}
+.flash .def{font-size:18px;font-weight:500;max-width:52ch;line-height:1.5}
+.flash small{position:absolute;bottom:14px;left:0;right:0;font-weight:500;opacity:.7;font-size:13px}
+.fc-ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;max-width:720px;align-items:center}
+</style>
+<section class="view" id="v-cards" aria-label="Flashcards">
+ <div class="fc-top"><div><h2>Flashcards</h2><p class="muted small" style="margin:4px 0 0">Tap the card or press Space to flip. Arrow keys move between cards.</p></div>
+  <label class="muted small" style="display:grid;gap:4px">Topic<select id="fcTopic" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card)"></select></label></div>
+ <button class="flash" id="flash" aria-live="polite"></button>
+ <div class="fc-ctl"><button id="fcPrev">Previous</button><button id="fcNext" class="pri">Next</button><span class="sp"></span><button id="fcShuf">Shuffle</button><span class="muted small" id="fcPos"></span></div>
+</section>
+
+<style>
+.gl-top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.gl-top h2{font-size:clamp(30px,3.6vw,40px)}
+.gl-top input{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:min(360px,100%)}
+dl.gl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+dl.gl div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+dl.gl dt{font:700 20px "Barlow Condensed"}dl.gl dd{margin:4px 0 0}
+dl.gl dt small{font:600 12px Barlow;color:var(--accInk);margin-left:8px}
+</style>
+<section class="view" id="v-glossary" aria-label="Glossary">
+ <div class="gl-top"><div><h2>Glossary</h2><p class="muted small" style="margin:4px 0 0" id="glCount"></p></div><input id="glq" type="search" placeholder="Search terms or definitions" aria-label="Search glossary"></div>
+ <dl class="gl" id="gl"></dl>
+</section>
+
+<style>
+.sim-top{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.sim-top h2{font-size:clamp(30px,3.6vw,40px)}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;min-width:110px}
+.stat b{display:block;font:700 26px/1.1 "Barlow Condensed";white-space:nowrap}.stat span{font-size:13px;color:var(--mute)}
+.sim{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.plan{background:var(--court);border-radius:16px;padding:10px}
+.plan svg{display:block;width:100%;height:auto}
+.pin{cursor:pointer}.pin circle{transition:r .15s}.pin:hover circle.c,.pin:focus circle.c{r:17}
+.pin:focus{outline:none}.pin:focus-visible circle.c{stroke:#fff;stroke-width:4}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.6vw,28px)}
+.panel h3{font-size:28px;margin:2px 0 10px}
+.rate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.rate label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.rate input{accent-color:var(--acc);width:100%;min-height:32px}
+.band{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:600;font-size:14px;color:#fff}
+.b1{background:#2f855a}.b2{background:#b7791f}.b3{background:#dd6b20}.b4{background:#c53030}
+.acts{display:grid;gap:10px;margin-top:10px}.acts button{text-align:left;font-weight:500}
+.acts small{display:block;color:var(--mute);font-weight:600}
+textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-simulator" aria-label="Facility simulator">
+ <div class="sim-top">
+  <div><h2>Facility inspection simulator</h2><p class="muted small" style="margin:4px 0 0;max-width:60ch">You are the school sports facility manager at a fictional secondary school. Inspect each numbered spot, rate the risk, then choose an action within an RM 2,000 term budget. Links to CLO3: justify facilities in the context of risk management.</p></div>
+  <div class="stats"><div class="stat"><b id="sBud">RM 2,000</b><span>Budget left</span></div><div class="stat"><b id="sSaf">60%</b><span>Safety level</span></div><div class="stat"><b id="sAv">80%</b><span>Facility availability</span></div><div class="stat"><b id="sDone">0/6</b><span>Spots inspected</span></div></div>
+ </div>
+ <div class="sim">
+  <div class="plan"><svg id="plan" viewBox="0 0 600 360" role="img" aria-label="Top-down plan of a school sports campus with six inspection spots"></svg></div>
+  <div class="panel" id="panel"></div>
+ </div>
+</section>
+
+<style>
+.ci{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.ci .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.ci h3{font-size:24px;margin-bottom:8px}
+.ci ol,.ci ul{margin:0;padding-left:20px;display:grid;gap:6px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.n{text-align:right;white-space:nowrap}
+</style>
+<section class="view" id="v-course" aria-label="Course information">
+ <h2 style="font-size:clamp(30px,3.6vw,40px);margin-bottom:16px">Course information</h2>
+ <div class="ci">
+  <div class="card"><h3>Course learning outcomes</h3><ol>
+   <li>Explain an understanding of management functions required for the successful operation and maintenance of sports facilities (C5).</li>
+   <li>Interpret the principles and processes related to planning and management of sports facilities (A5).</li>
+   <li>Justify existing facilities with strengths and weaknesses in the context of risk management (A3).</li></ol></div>
+  <div class="card"><h3>Assessment (100% continuous)</h3>
+   <table class="stack"><thead><tr><th>Task</th><th>Week</th><th>CLO</th><th>Weight</th><th>Pass</th></tr></thead><tbody>
+   <tr><td>Case study (presentation and report)</td><td>4</td><td>CLO2</td><td class="n">30%</td><td class="n">15/30</td></tr>
+   <tr><td>Group project</td><td>10</td><td>CLO3</td><td class="n">40%</td><td class="n">20/40</td></tr>
+   <tr><td>Test (Weeks 1–12)</td><td>13</td><td>CLO1</td><td class="n">30%</td><td class="n">15/30</td></tr></tbody></table>
+   <p class="muted small" style="margin:10px 0 0">Group project: gather information from the government, semi-government and private sectors on facilities and equipment that involve the community and entrepreneurial experience. Reassessment: students who fail must repeat the whole course. Use the quiz set “Week 13 test practice” to prepare for the test.</p></div>
+  <div class="card"><h3>About the course</h3><p style="margin:0 0 10px">Builds leadership and supervisory skill in managing sport facilities and equipment inventories, at school level and in other sports centres. 3 credits · 120 SLT hours (42 face to face, 78 non face to face) · 17 weeks · start year 2026. This app covers Topics 1–10 of the syllabus.</p><p class="muted small" style="margin:0">Teaching methods: lectures, case study, journal/article critique, presentation, problem-based and project-based learning. Questions on the test are pitched at C3–C4. Lecturer: Dr Azlan Ahmad Kamal.</p></div>
+  <div class="card"><h3>Recommended texts</h3><ul>
+   <li>Bannon, J. J., &amp; Bannon, P. L. (2015). <i>Facility management for physical activity and sports</i> (2nd ed.). Sagamore.</li>
+   <li>Fried, G. (2015). <i>Managing sport facilities</i> (3rd ed.). Human Kinetics.</li>
+   <li>Schwarz, E. C., Hall, S. A., &amp; Shibli, S. (2011). <i>Sport facility operations management</i>. Elsevier; and (2015) <i>A global perspective</i>. Routledge.</li>
+   <li>Fried, G. (2005). <i>Managing sport facilities</i>. Human Kinetics.</li>
+   <li>Olson, J. (1997). <i>Facility and equipment management for sport directors</i>. Human Kinetics.</li></ul></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const T=[
+{t:"Introduction to Sports Facilities and Equipment",s:"Sport facilities are the built and natural spaces where physical education, training, competition and recreation happen; equipment is everything used in those spaces. Knowing how they are classified is the starting point for managing them well.",
+k:["<b>Facility:</b> any indoor or outdoor space designed or adapted for sport and physical activity, such as a padang, multipurpose court, gymnasium, pool or track.","<b>Equipment vs supplies:</b> equipment is durable and lasts more than a year (goalposts, hurdles, mats); supplies are consumable and replaced often (balls, shuttlecocks, line-marking paint).","<b>Fixed vs portable:</b> fixed items are attached to the facility (basketball backboards); portable items are moved and stored (portable goals, nets).","<b>Facility types:</b> single-purpose vs multipurpose; indoor vs outdoor; school, community, commercial and stadium venues each serve different users and goals.","<b>Why management matters:</b> good facilities and equipment support curriculum delivery, co-curriculum and competition while protecting safety and public money."],
+ex:"A typical Malaysian secondary school has a field (padang), one or two multipurpose courts, a hall (dewan) used as an indoor venue and a sports store. Each needs its own maintenance, scheduling and safety routine.",
+r:"List every sport facility and major item of equipment at a school you know. Which are multipurpose, and which are under-used?",
+q:[["Which item is best classified as a supply rather than equipment?",["Gymnastics mat","Portable football goal","Shuttlecocks","Hurdles"],2,"Supplies are consumable and replaced often; shuttlecocks wear out quickly. The others are durable equipment."],
+["A school hall used for badminton, assemblies and exams is an example of a…",["Single-purpose facility","Multipurpose facility","Commercial facility","Temporary facility"],1,"A multipurpose facility serves several activities and user groups."],
+["A basketball backboard bolted to the wall is…",["Portable equipment","Fixed equipment","A supply","Personal equipment"],1,"Fixed equipment is permanently attached to the facility."]]},
+{t:"Facility Management",s:"Facility management applies the classic management functions of planning, organising, leading and controlling to the daily running of sport venues so they are safe, available and cost-effective.",
+k:["<b>Planning:</b> setting goals, policies and budgets for how the facility will be used and maintained.","<b>Organising:</b> assigning roles (for example the principal, the senior assistant for co-curriculum, the PE panel head and the sports secretary) and resources.","<b>Leading:</b> guiding and motivating staff, students and contractors; communicating rules.","<b>Controlling:</b> monitoring usage, safety, cost and condition against standards, then correcting problems.","<b>Core operations:</b> maintenance, scheduling, supervision, security, risk management, customer service and record keeping.","<b>Policies and procedures manual:</b> a written guide covering booking rules, opening hours, emergency procedures and equipment loans."],
+ex:"A PE panel head who keeps a booking calendar, assigns teachers to supervise the court and checks a monthly usage report is carrying out organising and controlling.",
+r:"Which management function do you think is weakest in school sport facilities, and why?",
+q:[["Comparing actual facility usage and cost against targets is the management function of…",["Planning","Organising","Leading","Controlling"],3,"Controlling means monitoring performance against standards and taking corrective action."],
+["A written document that sets booking rules, opening hours and emergency steps is a…",["Master plan","Policies and procedures manual","Work order","Feasibility study"],1,"The policies and procedures manual guides daily operations consistently."],
+["Assigning a teacher to manage the sports store is mainly…",["Organising","Controlling","Evaluating","Purchasing"],0,"Organising covers assigning people, roles and resources."]]},
+{t:"Assessing the School Facilities Needs",s:"A needs assessment compares what a school has with what its students, curriculum and programmes require. It gives a fair, evidence-based basis for deciding what to build, upgrade or repair first.",
+k:["<b>Audit the existing stock:</b> list each facility and item, its condition, capacity and usage.","<b>Estimate demand:</b> enrolment, PE periods, co-curricular units, competition calendar and community use.","<b>Ask stakeholders:</b> surveys, interviews or focus groups with students, teachers, coaches, parents and administrators.","<b>Gap analysis:</b> the difference between current provision and required provision, checked against official guidelines and standards.","<b>Prioritise:</b> rank needs by safety, urgency, number of users served, cost and link to curriculum.","<b>Tools:</b> SWOT analysis, condition checklists, usage logs and a facility condition index (cost of needed repairs divided by replacement value)."],
+ex:"If 1,200 students share one court and PE timetables clash every Tuesday, the gap analysis may show a need for a second court or covered area before a new spectator stand.",
+r:"Draft three survey questions you would ask students to find out their facility needs.",
+q:[["The difference between current provision and required provision is called a…",["SWOT","Gap analysis","Feasibility study","Usage rate"],1,"Gap analysis identifies what is missing compared with need or standards."],
+["Which criterion should normally rank highest when prioritising needs?",["Appearance","Safety","Popularity on social media","Sponsor preference"],1,"Safety-related needs come first because they affect duty of care."],
+["A facility condition index compares…",["Users with capacity","Repair cost needed with replacement value","Booking hours with opening hours","Budget with income"],1,"A higher index means the facility is in poorer condition relative to its value."]]},
+{t:"Managing Facilities: Maintenance",s:"Maintenance keeps facilities safe, usable and long-lasting. Planned maintenance is cheaper and safer than waiting for breakdowns.",
+k:["<b>Preventive (planned) maintenance:</b> scheduled tasks done before problems appear, such as servicing lights or clearing drains.","<b>Corrective (reactive) maintenance:</b> repairs after something has failed.","<b>Predictive or condition-based maintenance:</b> acting on inspection data, for example resurfacing a court when cracks reach a set size.","<b>Routine (custodial) maintenance:</b> daily cleaning, sweeping, rubbish removal and line marking.","<b>Emergency maintenance:</b> immediate action on a hazard, such as a fallen fence or a roof leak.","<b>Systems:</b> daily, weekly, monthly and annual checklists, work orders, and maintenance records. Deferred maintenance becomes more expensive later."],
+ex:"Mowing and marking the padang weekly, clearing drains monthly before the monsoon, and inspecting goalposts every term are all part of a planned maintenance schedule.",
+r:"Create a one-week maintenance checklist for your school's multipurpose court.",
+q:[["Servicing floodlights every six months before they fail is…",["Corrective maintenance","Preventive maintenance","Emergency maintenance","Deferred maintenance"],1,"Preventive maintenance is planned and scheduled before failure."],
+["A written request that records a repair job, who does it and when, is a…",["Work order","Booking form","Purchase order","Inventory card"],0,"Work orders track maintenance jobs from request to completion."],
+["What usually happens when maintenance is deferred for years?",["Costs fall","Costs and risks rise","Usage rises","Nothing changes"],1,"Small faults grow into larger, costlier and more dangerous problems."]]},
+{t:"Managing Facilities: Supervision",s:"Supervision means watching over people and activities so that rules are followed and hazards are spotted early. In schools it is a legal duty of care, and poor supervision is a common basis for negligence claims.",
+k:["<b>General supervision:</b> overall oversight of an area and the people in it, such as a teacher on duty at the field during recess.","<b>Specific supervision:</b> direct, close attention to one activity or person, such as spotting on gymnastics apparatus.","<b>Duty of care and in loco parentis:</b> teachers act in place of parents and must take reasonable care to prevent foreseeable harm.","<b>Negligence:</b> duty of care, breach of that duty, the breach causing the injury, and actual damage.","<b>Supervision plan:</b> who supervises, where they stand (clear sight lines), supervisor-to-student ratio, zones and timing.","<b>Supervisor competence:</b> first aid and CPR, knowledge of the activity, and an emergency action plan."],
+ex:"During a sports day, teachers are posted at each station with radios, a first-aid post is set up near the track, and a written plan says who calls the ambulance.",
+r:"Where should a teacher stand to supervise two badminton courts and a doorway at the same time?",
+q:[["Spotting a student on the vaulting box is an example of…",["General supervision","Specific supervision","Indirect supervision","No supervision"],1,"Specific supervision is close, direct attention to one activity or person."],
+["Which is NOT one of the four elements of negligence?",["Duty of care","Breach of duty","Causation","Intention to harm"],3,"Negligence does not require intention; it is about failing to take reasonable care."],
+["The principle that teachers act in place of parents is called…",["Res ipsa loquitur","In loco parentis","Force majeure","Duty to warn"],1,"In loco parentis places a parent-like duty of care on teachers."]]},
+{t:"Managing Facilities: Scheduling",s:"Scheduling allocates limited facility time fairly and efficiently, avoiding clashes and leaving time for maintenance.",
+k:["<b>Priority order:</b> usually curriculum PE first, then co-curricular training and school competitions, then outside or community bookings.","<b>Master calendar:</b> one shared timetable for every facility, updated by a named person.","<b>Booking procedure:</b> standard booking form, confirmation, and cancellation rules.","<b>Buffers:</b> changeover time between groups and blocked windows for cleaning and maintenance.","<b>Contingency:</b> wet-weather alternatives, since Malaysian afternoons often bring rain and thunderstorms.","<b>Utilisation rate:</b> hours used divided by hours available, multiplied by 100. Low rates suggest under-use; very high rates leave no time for upkeep."],
+ex:"If the hall is open 50 hours a week and booked for 35, its utilisation rate is 70%.",
+r:"Two teams want the court at 4 pm on Wednesday for competition training. How would you decide fairly?",
+q:[["A court open 40 hours and used 30 hours has a utilisation rate of…",["30%","75%","70%","133%"],1,"30 ÷ 40 × 100 = 75%."],
+["Which booking normally has the highest priority in a school?",["Community rental","Curriculum PE classes","Alumni friendly match","Private coaching"],1,"The facility exists first to deliver the curriculum."],
+["Why leave a buffer between bookings?",["To raise fees","For changeover, cleaning and safety checks","To reduce usage","It is not needed"],1,"Buffers prevent overlap and allow quick inspection and setup."]]},
+{t:"Facilities Planning",s:"Planning a new facility follows a structured process so that the result fits real needs, budget and site, and remains useful for decades.",
+k:["<b>Process:</b> form a planning committee, assess needs, run a feasibility study, prepare a master plan, design, construct, commission and evaluate.","<b>Feasibility study:</b> checks site, cost, funding, demand and legal approvals before committing.","<b>Design principles:</b> multipurpose flexibility, safety zones (run-off areas), universal access for persons with disabilities, good drainage and lighting.","<b>Orientation:</b> outdoor courts and fields are usually laid out roughly north–south to reduce low-sun glare in players' eyes.","<b>Lifecycle cost:</b> consider operating and maintenance costs, not only the building cost.","<b>Sustainability and future growth:</b> natural ventilation, energy-efficient lighting, rainwater use, and space for expansion."],
+ex:"A covered multipurpose court planned with LED lighting, adequate run-off space, drainage, a ramp and an adjacent store will serve PE, events and community use for many years.",
+r:"Why should students and teachers sit on a facility planning committee?",
+q:[["Checking site, cost, funding and demand before committing to build is a…",["Feasibility study","Work order","Usage audit","Post-occupancy review"],0,"A feasibility study tests whether a project is realistic."],
+["Outdoor courts are usually oriented roughly north–south to…",["Save money","Reduce sun glare for players","Improve drainage","Increase seating"],1,"North–south orientation limits low morning and evening sun in players' eyes."],
+["Including operating and maintenance costs over the facility's life is called…",["Capital cost","Lifecycle cost","Sunk cost","Fixed cost"],1,"Lifecycle costing looks beyond construction to the whole life of the facility."]]},
+{t:"Facilities Renovation",s:"Renovation upgrades an existing facility to restore condition, meet new safety or access requirements, or support new programmes, often at lower cost than building new.",
+k:["<b>Reasons:</b> ageing structures, safety and code changes, accessibility, new curriculum or sports, energy efficiency.","<b>Types:</b> refurbishment (restore), renovation (improve), retrofit (add new systems such as LED lighting), expansion, and adaptive reuse (new purpose for an old space).","<b>Renovate or rebuild?</b> Compare renovation cost with replacement cost and remaining useful life; a commonly cited rule of thumb is to consider a new build when renovation exceeds about half the replacement cost.","<b>Process:</b> condition assessment, scope and budget, approval, phasing, contractor selection, supervision and handover.","<b>Phasing:</b> plan work during school holidays or in stages so PE and events can continue.","<b>Safety during works:</b> fencing, signage and keeping students away from construction zones."],
+ex:"Converting an old store room into a fitness room with mirrors, rubber flooring and ventilation is adaptive reuse.",
+r:"Which facility at your school most needs renovation, and what type would it be?",
+q:[["Adding LED lighting and solar panels to an existing hall is a…",["Retrofit","Demolition","Lease","Feasibility study"],0,"A retrofit adds new technology or systems to an existing building."],
+["Turning an unused classroom into a dance studio is…",["Expansion","Adaptive reuse","Preventive maintenance","Scheduling"],1,"Adaptive reuse gives an existing space a new purpose."],
+["Why phase renovation work during holidays?",["To reduce disruption to teaching and activities","To avoid paying contractors","Because approvals are easier","It makes work faster"],0,"Phasing keeps programmes running and keeps students away from works."]]},
+{t:"Managing Equipment",s:"Equipment management follows a cycle from identifying needs to final disposal. Good records and storage protect public money and make equipment available when teachers need it.",
+k:["<b>The cycle:</b> needs, selection, purchasing, receiving, recording, marking, storage, issuing, maintenance, and disposal.","<b>Inventory:</b> an up-to-date asset register listing each item, quantity, condition, location and value; government schools follow official asset procedures and forms.","<b>Marking:</b> label every item with the school name or asset code to reduce loss.","<b>Storage:</b> clean, dry, ventilated and secure; organised by sport; heavy items low; balls in bins or racks; clear labels.","<b>Issuing:</b> a sign-out and return book or system records who borrowed what and in which condition.","<b>Annual stock-take:</b> compare the register with actual stock, and report missing or damaged items."],
+ex:"A sports secretary who keeps an asset register, a labelled store and a sign-out book can tell the PE teacher in a minute where the relay batons are.",
+r:"Design a simple sign-out form for borrowing sports equipment.",
+q:[["Comparing the asset register with the items actually in the store is a…",["Stock-take","Work order","Feasibility study","Tender"],0,"A stock-take checks recorded stock against physical stock."],
+["Which storage rule is correct?",["Store heavy items on top shelves","Keep the store damp to protect leather","Store heavy items low and keep the room dry","Mix broken and good items"],2,"Heavy items low reduce injury; dry rooms prevent mould and rust."],
+["Why mark equipment with an asset code?",["Decoration","To identify ownership and reduce loss","To raise its value","It is required for sale"],1,"Marking proves ownership and supports tracking."]]},
+{t:"Equipment: Purchasing",s:"Purchasing turns a justified need into the right item at the best value, following procurement rules and checking quality on delivery.",
+k:["<b>Steps:</b> identify need, write specifications, check budget, obtain quotations or tenders, evaluate, issue a purchase order, receive and inspect, record and pay.","<b>Specifications:</b> exact size, material, standard, quantity and warranty so suppliers quote on the same basis.","<b>Procurement rules:</b> public schools follow government procurement procedures, with methods such as direct purchase, quotations or tender depending on value.","<b>Evaluate suppliers on value, not just price:</b> quality, durability, safety standards, warranty and after-sales service.","<b>Receiving:</b> check delivered goods against the purchase order and specifications before accepting.","<b>Timing:</b> buy before the season starts and plan purchases across the budget year."],
+ex:"Buying cheaper footballs that split within a month costs more in the long run than buying approved, stitched match balls that last the year.",
+r:"Write a specification for 20 volleyballs for school PE.",
+q:[["A detailed description of size, material, standard and quantity is a…",["Specification","Receipt","Inventory","Budget"],0,"Specifications make quotations comparable and protect quality."],
+["When goods arrive, the first step is to…",["Store them immediately","Check them against the purchase order and specifications","Give them to students","Throw away the packaging"],1,"Receiving inspection catches wrong or faulty deliveries before acceptance."],
+["Best value in purchasing means considering…",["Lowest price only","Quality, durability, safety and after-sales, as well as price","Brand popularity","Supplier location only"],1,"Value balances price with performance over time."]]}
+];
+const G=[["Facility","A built or natural space for sport and physical activity.",1],["Equipment","Durable items used for sport that last more than one year.",1],["Supplies","Consumable items replaced often, such as balls and shuttlecocks.",1],["Fixed equipment","Equipment permanently attached to a facility.",1],["Multipurpose facility","A facility designed for several activities and user groups.",1],
+["Management functions","Planning, organising, leading and controlling.",2],["Controlling","Monitoring performance against standards and correcting problems.",2],["Policies and procedures manual","Written rules and steps for running a facility.",2],
+["Needs assessment","A systematic study of what facilities users and programmes require.",3],["Gap analysis","Comparing current provision with required provision.",3],["SWOT analysis","Strengths, weaknesses, opportunities and threats.",3],["Facility condition index","Cost of needed repairs divided by replacement value.",3],
+["Preventive maintenance","Planned work done before failure occurs.",4],["Corrective maintenance","Repairs made after something fails.",4],["Work order","A record of a maintenance job, who does it and when.",4],["Deferred maintenance","Maintenance postponed, usually increasing later cost and risk.",4],
+["General supervision","Overall oversight of an area and its users.",5],["Specific supervision","Close, direct attention to one activity or person.",5],["Duty of care","The legal obligation to take reasonable care to prevent foreseeable harm.",5],["In loco parentis","Teachers acting in place of parents.",5],["Negligence","Duty, breach, causation and damage together.",5],
+["Master calendar","One shared timetable for all facility bookings.",6],["Utilisation rate","Hours used divided by hours available, times 100.",6],["Buffer time","Gap between bookings for changeover and checks.",6],
+["Feasibility study","A check of site, cost, funding and demand before building.",7],["Master plan","Long-term plan for the layout and development of facilities.",7],["Lifecycle cost","Total cost over a facility's life, including operation and maintenance.",7],["Run-off area","Safe clear space around a playing area.",7],
+["Retrofit","Adding new systems to an existing facility.",8],["Adaptive reuse","Giving an existing space a new purpose.",8],["Phasing","Doing works in stages to limit disruption.",8],
+["Asset register","Official list of items, quantity, condition, location and value.",9],["Stock-take","Checking recorded stock against physical stock.",9],["Sign-out system","Record of who borrowed which item and its condition.",9],
+["Specification","Exact description of an item to be bought.",10],["Purchase order","Official document authorising a purchase.",10],["Quotation","A supplier's price offer for specified goods.",10]
+];
+
+const $=s=>document.querySelector(s);
+let st={done:[],best:{},sim:null};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem("sed548")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("sed548",JSON.stringify(st))}catch(e){}};
+st.done=st.done.filter(n=>n<T.length);for(const k in st.best)if(!(k==="test"||(/^t\d+$/.test(k)&&+k.slice(1)<T.length)))delete st.best[k];
+function prog(){const n=st.done.length;$("#progTxt").textContent=n+" of "+T.length+" topics done";$("#progBar").style.width=(n/T.length*100)+"%"}
+
+/* Modules */
+let cur=0;
+function list(){
+ $("#tlist").innerHTML=T.map((x,i)=>`<li class="${st.done.includes(i)?"done":""}"><button data-i="${i}" aria-current="${i===cur}"><span class="tn">${st.done.includes(i)?"✓":i+1}</span><span>${x.t}${DK[i]?`<small class="slt">${DK[i].length>1?DK[i].length+" slide sets":"Slides"}</small>`:""}</span></button></li>`).join("");
+ $("#tsel").innerHTML=T.map((x,i)=>`<option value="${i}" ${i===cur?"selected":""}>Topic ${i+1}: ${x.t}${st.done.includes(i)?" ✓":""}</option>`).join("");
+}
+/* Slide decks: [folder, label, kind, slide count] by topic index */
+const LEC1=["ch12","Lecture: Chapters 1 & 2, introduction and the teacher's role","Lecture",26];
+const DK={0:[LEC1],1:[LEC1],2:[["ch3","Lecture: Chapter 3, assessing the school facility needs","Lecture",16]],
+3:[["mnt-a","Group 1 · Umar, Nik Ainin Sofea, Arif Azni, Nur Atiqah","Group",61],["mnt-b","Group 1 · Muhammad Alif Irfan and team","Group",66]],
+4:[["sup-a","Group 2 · Farhan, Laysha, Hanani, Delvinson","Group",44],["sup-b","Group 2 (ED246 8B) · Amir Haikal, Nurazzalina, Syed Amirul Qayyum, Syahmi","Group",57]],
+5:[["sch-a","Group 3 · Qistina, Zuhri, Imran, Aisyah","Group",87],["sch-b","Group 3 · Amirul, Mas Linnah, Mercy, Syahmihadi","Group",43]],
+6:[["pln-a","Group 4 · Zharfan, Husin, Wal Iqbal, Qusyaira","Group",75],["pln-b","Group 4 · Cyreline, Fawwaz, Fariz Syameer, Firdaus","Group",57]],
+7:[["ren-a","Group 5 · Johan, Abdul Hasif, Asnawi, Izzati","Group",48],["ren-b","Group 5 (ED2468B) · Eiman, Wan Muaz, Nur Amira, Shahrul Nizam","Group",62]],
+8:[["eqp-a","Group 5 · Caronal, Raja, Amar, Hafizul","Group",74],["eqp-b","Group 6 · Norhaikal, Najwa Asyilah, Ismat Danial, Haffizulkarnain","Group",75]],
+9:[["pur-a","Group 7 · Jesmika, Adam Luqman, Maziz Danial Hakim and team","Group",68],["pur-b","Group 7 (ED2468B) · Hakim, Mukhlis, Farzana, Alimin","Group",66]]};
+const pad=n=>String(n).padStart(2,"0");
+function slidesHTML(i){const L=DK[i];if(!L)return"";
+ return `<section class="slides" aria-label="Slides"><h3>Lecture and class slides</h3><p class="muted small" style="margin:2px 0 10px">${L.length>1?L.length+" slide sets for this topic. Choose one, then swipe, use the arrows or press ← →.":"Swipe, use the arrows or press ← →."}</p>
+ ${L.length>1?`<div class="dks" role="tablist">${L.map((k,j)=>`<button role="tab" data-k="${j}" aria-selected="${j===0}"><b>${k[2]}</b> ${k[1]}<small>${k[3]} slides</small></button>`).join("")}</div>`:""}
+ <div class="sv" id="sv"><div class="strack" id="strack" tabindex="0" aria-label="Slides, use left and right arrow keys"></div>
+ <div class="sctl"><button id="sPrev" aria-label="Previous slide">‹ Prev</button><span id="sNum" class="snum"></span><button id="sNext" class="pri" aria-label="Next slide">Next ›</button><span class="sp"></span><button id="sFull">Full screen</button></div></div></section>`}
+function openDeck(i,j){const k=DK[i][j],tr=$("#strack");
+ /* slides are packed 12 per sheet: slides/<id>-<sheet>.webp */
+ tr.innerHTML=Array.from({length:k[3]},(_,n)=>{const c=Math.floor(n/12),r=n%12,rows=Math.min(12,k[3]-c*12);
+  return `<figure role="img" aria-label="${k[1].replace(/"/g,"")}, slide ${n+1} of ${k[3]}" data-src="slides/${k[0]}-${c+1}.webp" style="background-size:100% ${rows*100}%;background-position:0 ${rows>1?r/(rows-1)*100:0}%"></figure>`}).join("");
+ if(window._sio)_sio.disconnect();
+ const load=f=>{if(f.dataset.src){f.style.backgroundImage=`url(${f.dataset.src})`;delete f.dataset.src}};
+ try{window._sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){load(e.target);_sio.unobserve(e.target)}}),{root:tr,rootMargin:"0px 200% 0px 200%"});[...tr.children].forEach(f=>_sio.observe(f))}catch(e){[...tr.children].forEach(load)}
+ tr.scrollLeft=0;const num=()=>{$("#sNum").textContent="Slide "+(Math.round(tr.scrollLeft/tr.clientWidth)+1)+" of "+k[3]};num();
+ tr.onscroll=num;const go=d=>{const n=Math.round(tr.scrollLeft/tr.clientWidth)+d;tr.children[Math.max(0,Math.min(k[3]-1,n))]?.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})};
+ $("#sPrev").onclick=()=>go(-1);$("#sNext").onclick=()=>go(1);
+ tr.onkeydown=e=>{if(e.key==="ArrowRight"){e.preventDefault();go(1)}else if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}};
+ document.querySelectorAll(".dks button").forEach(b=>b.setAttribute("aria-selected",+b.dataset.k===j))}
+function show(i){cur=i;const x=T[i],d=st.done.includes(i);
+ $("#topic").innerHTML=`<div class="kick">Topic ${i+1} of ${T.length} · covered in the Week 13 test</div><h2>${x.t}</h2><p class="lead">${x.s}</p>
+ ${slidesHTML(i)}
+ <ul class="keys">${x.k.map(k=>`<li><span>${k}</span></li>`).join("")}</ul>
+ <div class="box"><h3>School example</h3>${x.ex}</div><div class="box"><h3>Reflect and discuss</h3>${x.r}</div>
+ <div class="row"><button id="markD" class="${d?"":"pri"}">${d?"Completed ✓ (undo)":"Mark topic as completed"}</button><button id="toQ">Take the topic quiz</button><span class="sp"></span>
+ <button id="pv" ${i?"":"disabled"}>Previous</button><button id="nx" ${i<T.length-1?"":"disabled"}>Next topic</button></div>`;
+ list();
+ if(DK[i]){openDeck(i,0);const dk=document.querySelector(".dks");if(dk)dk.onclick=e=>{const b=e.target.closest("button");if(b)openDeck(i,+b.dataset.k)};
+  $("#sFull").onclick=()=>{const v=$("#sv");try{(document.fullscreenElement?document.exitFullscreen():(v.requestFullscreen||v.webkitRequestFullscreen).call(v))?.catch?.(()=>{})}catch(e){}}}
+ $("#markD").onclick=()=>{st.done=d?st.done.filter(n=>n!==i):[...st.done,i];save();prog();show(i)};
+ $("#toQ").onclick=()=>{$("#qset").value="t"+i;location.hash="quiz";startQ()};
+ $("#pv").onclick=()=>{show(i-1);scrollTo(0,0)};$("#nx").onclick=()=>{show(i+1);scrollTo(0,0)};
+}
+$("#tlist").onclick=e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)};
+$("#tsel").onchange=e=>show(+e.target.value);
+
+/* Quiz */
+const ALL=T.flatMap((x,i)=>x.q.map(q=>({q,i})));
+const sets=[["test","Week 13 test practice: Topics 1–10 (20 questions)"],...T.map((x,i)=>["t"+i,"Topic "+(i+1)+": "+x.t])];
+$("#qset").innerHTML=sets.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join("");
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q=[],qi=0,sc=0;
+function startQ(){const v=$("#qset").value;
+ Q=v==="test"?shuf(ALL).slice(0,20):shuf(ALL.filter(o=>o.i===+v.slice(1)));
+ qi=0;sc=0;drawQ()}
+function drawQ(){
+ if(qi>=Q.length){const p=Math.round(sc/Q.length*100),k=$("#qset").value;if(!(st.best[k]>=p)){st.best[k]=p;save()}
+  $("#qbox").innerHTML=`<div class="big">${sc}/${Q.length}</div><p style="font-size:18px;margin:8px 0 0">${p>=80?"Excellent work. You are ready for this set.":p>=50?"A pass. Review the topics you missed and try again.":"Keep going. Re-read the modules, then retry."}</p><div class="row"><button class="pri" id="again">Try again</button><button id="toM">Back to modules</button></div>`;
+  $("#again").onclick=startQ;$("#toM").onclick=()=>location.hash="modules";bestL();return}
+ const o=Q[qi],[q,opts,c,ex]=o.q;
+ $("#qbox").innerHTML=`<div class="qmeta"><span>Question ${qi+1} of ${Q.length}</span><span>Topic ${o.i+1} · Score ${sc}</span></div><div class="qtrack"><i style="width:${qi/Q.length*100}%"></i></div>
+ <p class="qq">${q}</p><div class="opts">${opts.map((t,j)=>`<button data-j="${j}"><span>${"ABCD"[j]}</span>${t}</button>`).join("")}</div><div id="qf"></div>`;
+ $("#qbox .opts").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const j=+b.dataset.j,bs=[...document.querySelectorAll("#qbox .opts button")];
+  bs.forEach(x=>x.disabled=true);bs[c].classList.add("right");if(j!==c)b.classList.add("wrong");else sc++;
+  $("#qf").innerHTML=`<div class="expl"><b>${j===c?"Correct.":"Not quite."}</b> ${ex}</div><div class="row"><span class="sp"></span><button class="pri" id="qn">${qi+1<Q.length?"Next question":"See score"}</button></div>`;
+  $("#qn").onclick=()=>{qi++;drawQ()};$("#qn").focus()}}
+function bestL(){const e=Object.entries(st.best);$("#bestList").innerHTML=e.length?`<span style="background:none;padding-left:0" class="muted">Best scores:</span>`+e.map(([k,v])=>`<span>${k==="test"?"Test practice":k==="mix"?"Mixed":"Topic "+(+k.slice(1)+1)}: ${v}%</span>`).join(""):""}
+$("#qset").onchange=startQ;
+
+/* Flashcards */
+$("#fcTopic").innerHTML=`<option value="all">All topics</option>`+T.map((x,i)=>`<option value="${i+1}">Topic ${i+1}</option>`).join("");
+let D=G.slice(),fi=0,fl=false;
+function fc(){const c=D[fi];$("#flash").className="flash"+(fl?" back":"");
+ $("#flash").innerHTML=fl?`<span class="def">${c[1]}</span><small>Topic ${c[2]} · tap to flip back</small>`:`<span class="term">${c[0]}</span><small>Tap to see the meaning</small>`;
+ $("#fcPos").textContent=(fi+1)+" / "+D.length}
+const deck=()=>{const v=$("#fcTopic").value;D=v==="all"?G.slice():G.filter(g=>g[2]===+v);fi=0;fl=false;fc()};
+$("#flash").onclick=()=>{fl=!fl;fc()};
+$("#fcNext").onclick=()=>{fi=(fi+1)%D.length;fl=false;fc()};$("#fcPrev").onclick=()=>{fi=(fi-1+D.length)%D.length;fl=false;fc()};
+$("#fcShuf").onclick=()=>{D=shuf(D);fi=0;fl=false;fc()};$("#fcTopic").onchange=deck;
+document.addEventListener("keydown",e=>{if(location.hash!=="#cards"||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==="ArrowRight")$("#fcNext").click();else if(e.key==="ArrowLeft")$("#fcPrev").click();else if(e.key===" "&&e.target.id!=="flash"){e.preventDefault();$("#flash").click()}});
+
+/* Glossary */
+function gl(){const q=$("#glq").value.trim().toLowerCase(),r=G.filter(g=>!q||(g[0]+" "+g[1]).toLowerCase().includes(q)).sort((a,b)=>a[0].localeCompare(b[0]));
+ $("#gl").innerHTML=r.map(g=>`<div><dt>${g[0]}<small>Topic ${g[2]}</small></dt><dd>${g[1]}</dd></div>`).join("")||`<p class="muted">No terms match “${q.replace(/[<>&"]/g,"")}”.</p>`;
+ $("#glCount").textContent=r.length+" of "+G.length+" key terms"}
+$("#glq").oninput=gl;
+
+/* Simulator */
+const Z=[
+{n:"Football goal",p:[62,150],d:"On your morning walk-round you push the portable football goal. It rocks forward: the rear anchors are missing, and students often hang on the crossbar at recess.",L:4,S:5,w:"Goal tip-overs are not frequent per use, but hanging on the bar happens daily and the result can be a fatal crush injury.",a:[["Lay the goal flat now, then fit ground anchors or counterweights before it is used again",350,20,-5,"Best choice. You removed the hazard immediately and fixed the cause with an engineering control."],["Put up a “Do not climb” sign and remind PE teachers",40,4,0,"A sign is an administrative control. On its own it is weak against a known, high-severity hazard."],["Add it to the end-of-year maintenance list",0,-15,0,"Deferring a catastrophic, foreseeable hazard would likely be a breach of duty of care."]]},
+{n:"Multipurpose court",p:[475,92],d:"The court has a one-metre crack near the baseline, and one net post wobbles in its sleeve. Two PE classes are booked on the court this afternoon.",L:3,S:3,w:"Trips and twisted ankles are fairly likely on a crack; injuries are usually moderate.",a:[["Cone off the cracked zone, wedge the net post firmly today, and raise a work order to repair the crack",450,12,-5,"Best choice. A medium risk calls for a proportionate response: restrict, make safe, schedule the repair."],["Close the whole court until a contractor resurfaces it",1200,10,-20,"Safe, but disproportionate and costly for a medium risk. PE classes lose their venue for weeks."],["Ask students to be careful",0,-8,0,"Warnings alone do not control a physical hazard you already know about."]]},
+{n:"Gym (dewan)",p:[440,262],d:"Overnight rain leaked through the gym roof, leaving a wet patch beside the basketball key. The hall is booked tomorrow for the inter-class futsal final.",L:4,S:4,w:"Players will almost certainly cross the wet patch at speed; slips on a hard floor can cause head and wrist injuries.",a:[["Cone the area, dry the floor, place a bucket, send an urgent roof work order, and inspect again before the final",500,15,-5,"Best choice. You controlled the immediate risk and the cause, and you planned a check before reopening."],["Move the final to the outdoor court",0,5,-5,"This avoids the hazard for one event, but the leak continues and will damage the floor finish."],["Mop the floor just before the match and carry on",20,-10,0,"Without fixing the leak the floor may be wet again during play, and water will damage the floor."]]},
+{n:"Sports store",p:[550,228],d:"The store is crowded: deflated balls, two broken hurdles mixed with good ones, and no up-to-date inventory. Yesterday a teacher could not find the relay batons.",L:3,S:2,w:"Broken items mixed with good ones may be issued by mistake; injuries would usually be minor, but losses and wasted lesson time are likely.",a:[["Run a stock-take: tag and remove broken items for disposal, update the asset register, label shelves by sport, start a sign-out book",150,8,10,"Best choice. Good records and storage protect students, public money and lesson time."],["Buy new hurdles and balls to replace everything",900,4,8,"Replacing without an audit wastes money, and you still do not know what you own."],["Lock the store so only the sports secretary can issue items",0,0,-10,"This restricts access but solves neither the safety nor the record-keeping problem."]]},
+{n:"Long jump pit",p:[100,305],d:"The sand is hard-packed. You find bottle caps and a glass shard, and the take-off board sits about 2 cm above the runway.",L:3,S:4,w:"Cuts from glass and ankle injuries from hard sand or a raised board are realistic and can be serious.",a:[["Close the pit, sieve and dig over the sand, top it up, reset the board flush, and add the pit to the pre-lesson checklist",250,12,-3,"Best choice. You removed the hazards and built in a routine check for the future."],["Rake the surface only",0,3,0,"Raking leaves buried debris and does not fix the raised board, which is a trip hazard."],["Carry on: athletes land in the middle anyway",0,-10,0,"Foreseeable hazards that you have seen must be controlled."]]},
+{n:"Afternoon weather",p:[290,30],d:"4.45 pm: the school team is training on the field. Dark clouds have built up and you hear thunder. The coach wants to finish the last 20 minutes.",L:3,S:5,w:"Malaysia has very high lightning activity. A strike on an open field can be fatal.",a:[["Stop training now, move everyone into a building, and resume only about 30 minutes after the last thunder",0,15,-5,"Best choice. If you can hear thunder, you are close enough to be struck."],["Move the players under the large tree at the field edge",0,-20,0,"Dangerous. Tall isolated trees attract lightning strikes."],["Finish the session, but stop if it starts to rain",0,-12,0,"Lightning often strikes before the rain arrives. Waiting for rain is not a safe rule."]]}];
+const band=v=>v>=20?["Extreme","b4"]:v>=10?["High","b3"]:v>=5?["Medium","b2"]:["Low","b1"];
+const fresh=()=>({bud:2000,saf:60,av:80,res:{}});
+let S=st.sim&&st.sim.res?st.sim:fresh(),sel=null;
+function plan(){const done=i=>S.res[i]&&S.res[i].act!=null;
+ $("#plan").innerHTML=`<rect width="600" height="360" fill="#12525b"/>
+ <rect x="18" y="38" width="324" height="226" rx="113" fill="#b5523b"/><rect x="18" y="38" width="324" height="226" rx="113" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="2 6"/>
+ <rect x="48" y="68" width="264" height="166" rx="83" fill="#3d8b4f"/><rect x="62" y="82" width="236" height="138" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".8"/>
+ <line x1="180" y1="82" x2="180" y2="220" stroke="#fff" stroke-width="2" stroke-opacity=".8"/><circle cx="180" cy="151" r="22" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".8"/>
+ <rect x="56" y="136" width="8" height="30" fill="#fff"/><rect x="296" y="136" width="8" height="30" fill="#fff"/>
+ <text x="180" y="200" fill="#fff" font-size="15" text-anchor="middle" font-family="Barlow" font-weight="600">Field (padang)</text>
+ <rect x="170" y="294" width="120" height="12" fill="#c98a5a"/><rect x="40" y="288" width="120" height="34" rx="4" fill="#e7cf95"/><text x="100" y="342" fill="#fff" font-size="14" text-anchor="middle" font-family="Barlow">Long jump pit</text>
+ <rect x="368" y="28" width="214" height="128" rx="4" fill="#2e7b92"/><rect x="384" y="40" width="182" height="104" fill="none" stroke="#fff" stroke-width="2"/><line x1="475" y1="40" x2="475" y2="144" stroke="#fff" stroke-width="2"/>
+ <text x="475" y="172" fill="#fff" font-size="14" text-anchor="middle" font-family="Barlow">Multipurpose court</text>
+ <rect x="368" y="192" width="146" height="146" rx="4" fill="#c9cfcf"/><rect x="368" y="192" width="146" height="22" fill="#a9b2b2"/><text x="441" y="208" fill="#12302f" font-size="13" text-anchor="middle" font-family="Barlow" font-weight="600">Gym (dewan)</text>
+ <rect x="522" y="192" width="60" height="78" rx="4" fill="#d9a35a"/><text x="552" y="208" fill="#3a2508" font-size="13" text-anchor="middle" font-family="Barlow" font-weight="600">Store</text>
+ <g opacity=".95"><ellipse cx="275" cy="30" rx="34" ry="14" fill="#5d6b70"/><ellipse cx="305" cy="24" rx="26" ry="16" fill="#6f7d82"/><path d="M296 40l-8 14h8l-6 14" stroke="#ffd43b" stroke-width="3" fill="none"/></g>
+ ${Z.map((z,i)=>`<g class="pin" tabindex="0" role="button" aria-label="Spot ${i+1}: ${z.n}${done(i)?", done":""}" data-i="${i}"><circle cx="${z.p[0]}" cy="${z.p[1]}" r="20" fill="#000" opacity=".18"/><circle class="c" cx="${z.p[0]}" cy="${z.p[1]}" r="15" fill="${done(i)?"#2f855a":"#ff5a1f"}" stroke="#fff" stroke-width="${sel===i?4:2}"/><text x="${z.p[0]}" y="${z.p[1]+5}" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" font-family="Barlow" pointer-events="none">${done(i)?"✓":i+1}</text></g>`).join("")}`}
+function stats(){$("#sBud").textContent="RM "+S.bud.toLocaleString("en-MY");$("#sBud").style.color=S.bud<0?"var(--bad)":"";$("#sSaf").textContent=S.saf+"%";$("#sAv").textContent=S.av+"%";
+ $("#sDone").textContent=Object.values(S.res).filter(r=>r.act!=null).length+"/6";st.sim=S;save()}
+function intro(){const n=Object.values(S.res).filter(r=>r.act!=null).length;
+ if(n===6)return report();
+ $("#panel").innerHTML=`<div class="kick">Inspection round</div><h3>${n?"Choose the next spot":"Start your walk-round"}</h3><p>Select a numbered pin on the plan. For each spot:</p><ol style="padding-left:20px;display:grid;gap:6px;margin:0 0 12px"><li>Rate the <b>likelihood</b> and <b>severity</b> of harm from 1 to 5.</li><li>Compare your rating with the expert rating.</li><li>Choose an action. Watch your budget, safety and availability.</li></ol><p class="muted small" style="margin:0">Risk bands: 1–4 Low · 5–9 Medium · 10–16 High · 20–25 Extreme.</p>${n?`<div class="row"><button id="rs">Restart simulation</button></div>`:""}`;
+ const r=$("#rs");if(r)r.onclick=reset}
+function openZ(i){sel=i;plan();const z=Z[i],r=S.res[i]||{};
+ if(r.act!=null)return result(i);
+ $("#panel").innerHTML=`<div class="kick">Spot ${i+1} · ${z.n}</div><h3>What do you see?</h3><p>${z.d}</p>
+ <div class="rate"><label>Likelihood: <span id="lv">3</span><input type="range" id="lk" min="1" max="5" value="3"></label><label>Severity: <span id="sv">3</span><input type="range" id="sk" min="1" max="5" value="3"></label></div>
+ <p>Your risk score: <b id="rsc">9</b> <span class="band" id="rb"></span></p><div class="row"><button class="pri" id="conf">Confirm rating</button><button id="back">Back to plan</button></div>`;
+ const up=()=>{const v=$("#lk").value*$("#sk").value,b=band(v);$("#lv").textContent=$("#lk").value;$("#sv").textContent=$("#sk").value;$("#rsc").textContent=v;$("#rb").textContent=b[0];$("#rb").className="band "+b[1]};
+ $("#lk").oninput=up;$("#sk").oninput=up;up();$("#back").onclick=()=>{sel=null;plan();intro()};
+ $("#conf").onclick=()=>{S.res[i]={L:+$("#lk").value,S:+$("#sk").value,act:null};stats();acts(i)}}
+function acts(i){const z=Z[i],r=S.res[i],me=r.L*r.S,ex=z.L*z.S,cl=band(me)[0]===band(ex)[0];
+ $("#panel").innerHTML=`<div class="kick">Spot ${i+1} · ${z.n}</div><h3>Rating check</h3>
+ <p>You rated <b>${r.L} × ${r.S} = ${me}</b> <span class="band ${band(me)[1]}">${band(me)[0]}</span><br>Expert rating <b>${z.L} × ${z.S} = ${ex}</b> <span class="band ${band(ex)[1]}">${band(ex)[0]}</span></p>
+ <p class="small" style="margin-top:0">${cl?"Same band as the expert. Well judged.":"A different band from the expert."} ${z.w}</p>
+ <h3 style="font-size:22px;margin-top:16px">Choose your action</h3><div class="acts">${z.a.map((a,j)=>`<button data-j="${j}">${a[0]}<small>Cost: RM ${a[1]}</small></button>`).join("")}</div>`;
+ $("#panel .acts").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=z.a[+b.dataset.j];
+  r.act=+b.dataset.j;S.bud-=a[1];S.saf=Math.max(0,Math.min(100,S.saf+a[2]));S.av=Math.max(0,Math.min(100,S.av+a[3]));stats();plan();result(i)}}
+function result(i){const z=Z[i],r=S.res[i],a=z.a[r.act],best=r.act===0;
+ $("#panel").innerHTML=`<div class="kick">Spot ${i+1} · ${z.n}</div><h3>${best?"Strong decision":"Decision recorded"}</h3><p><b>You chose:</b> ${a[0]}.</p><div class="box" style="margin:0">${a[4]}</div>
+ <p class="small muted">Effect: RM ${a[1]} spent · safety ${a[2]>=0?"+":""}${a[2]} · availability ${a[3]>=0?"+":""}${a[3]}</p><div class="row"><button class="pri" id="nxt">Continue</button></div>`;
+ $("#nxt").onclick=()=>{sel=null;plan();intro()}}
+function report(){const R=Object.entries(S.res),best=R.filter(([i,r])=>r.act===0).length,cl=R.filter(([i,r])=>band(r.L*r.S)[0]===band(Z[i].L*Z[i].S)[0]).length;
+ const g=S.saf>=90&&S.bud>=0?"Excellent facility manager":S.saf>=75?"Competent, with room to improve":"Needs review: safety is at risk";
+ const sum=`SED548 facility inspection simulator\nResult: ${g}\nSafety ${S.saf}% · Availability ${S.av}% · Budget left RM ${S.bud}\nRisk ratings in the expert's band: ${cl}/6 · Best actions: ${best}/6\n`+R.map(([i,r])=>`Spot ${+i+1} ${Z[i].n}: rated ${r.L}x${r.S}; action: ${Z[i].a[r.act][0]}`).join("\n");
+ $("#panel").innerHTML=`<div class="kick">Inspection report</div><h3>${g}</h3>
+ <table><tbody><tr><td>Safety level</td><td class="n">${S.saf}%</td></tr><tr><td>Facility availability</td><td class="n">${S.av}%</td></tr><tr><td>Budget left</td><td class="n">RM ${S.bud.toLocaleString("en-MY")}</td></tr><tr><td>Risk ratings in the expert's band</td><td class="n">${cl} / 6</td></tr><tr><td>Best-practice actions</td><td class="n">${best} / 6</td></tr></tbody></table>
+ <p style="margin-top:16px"><b>Justify your decisions (CLO3).</b> In 100–150 words, explain which spot carried the highest risk, how you controlled it, and one strength and one weakness of this school's facilities.</p>
+ <textarea id="just" aria-label="Your justification">${(S.just||"").replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"})[c])}</textarea>
+ <div class="row"><button class="pri" id="cp">Copy report and justification</button><button id="rs">Restart simulation</button><span class="small muted" id="cpm"></span></div>`;
+ $("#just").oninput=e=>{S.just=e.target.value;stats()};
+ $("#cp").onclick=()=>{navigator.clipboard.writeText(sum+"\n\nJustification:\n"+(S.just||"")).then(()=>$("#cpm").textContent="Copied. Paste it into your submission.",()=>$("#cpm").textContent="Copy was blocked. Select the text and copy it manually.")};
+ $("#rs").onclick=reset}
+function reset(){S=fresh();sel=null;stats();plan();intro()}
+$("#plan").addEventListener("click",e=>{const p=e.target.closest(".pin");if(p)openZ(+p.dataset.i)});
+$("#plan").addEventListener("keydown",e=>{const p=e.target.closest(".pin");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openZ(+p.dataset.i)}});
+
+/* Routing */
+const V=["modules","quiz","cards","glossary","simulator","course"];
+function route(){const h=location.hash.slice(1),v=V.includes(h)?h:"modules";
+ V.forEach(x=>$("#v-"+x).classList.toggle("on",x===v));
+ document.querySelectorAll("#nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
+addEventListener("hashchange",route);
+prog();show(0);startQ();bestL();fc();gl();plan();stats();intro();route();
+}
+</script>
+</body>
+</html>
